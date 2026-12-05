@@ -1,0 +1,13 @@
+{
+  "name": "aioscout-document-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Local-first quotation, invoice and receipt generator",
+  "scripts": {
+    "dev": "python3 -m http.server 5173 --bind 127.0.0.1",
+    "start": "python3 -m http.server 5173 --bind 127.0.0.1",
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node tests/browser-smoke.mjs"
+  }
+}
