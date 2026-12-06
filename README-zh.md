@@ -4,6 +4,8 @@
 
 本地优先的报价单、发票和收据生成工具。采用 AIoScout 品牌配色与标志，无需账号、后端或第三方运行时依赖。
 
+**在线使用：** https://aioscout.github.io/document-studio/
+
 ## 功能
 
 - Quotation、Invoice、Receipt 三种单据，实时 A4 预览
@@ -40,6 +42,14 @@ python3 -m http.server 5173 --bind 127.0.0.1
 清除此网站的浏览器数据会删除草稿，重要资料请定期导出 JSON 备份。请避免在公用电脑中填写敏感信息。
 
 界面语言同样保存在当前浏览器。切换界面语言不会翻译或修改单据内容。
+
+## GitHub Pages 部署
+
+在线地址：https://aioscout.github.io/document-studio/
+
+部署配置位于 `.github/workflows/pages.yml`。每次推送到 `main` 都会自动发布，也可以在 Actions 页面手动触发。发布包只包含 `index.html`、`assets/` 和 `src/`，不会包含测试或文档。
+
+仓库的 Pages 设置需要选择 **GitHub Actions** 作为发布来源。仓库需要设为 public，GitHub Free plan 下的 private repository 不能使用 Pages。
 
 ## 测试
 

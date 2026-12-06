@@ -4,6 +4,8 @@
 
 A local-first browser tool for creating quotations, invoices and receipts. It uses the AIoScout brand palette and logo, with no account, backend or third-party runtime dependencies.
 
+**Live app:** https://aioscout.github.io/document-studio/
+
 ## Features
 
 - Quotation, invoice and receipt templates with a live A4 preview
@@ -42,6 +44,14 @@ Document data is stored only in the current browser's `localStorage`. The app do
 Clearing this site's browser data deletes the drafts. Export a JSON backup regularly for important documents. Avoid entering sensitive information on shared computers.
 
 The interface language is also remembered in the current browser. Changing the interface language does not translate or modify document content.
+
+## GitHub Pages deployment
+
+The app is deployed at https://aioscout.github.io/document-studio/ by `.github/workflows/pages.yml`.
+
+Every push to `main` triggers a deployment. The workflow publishes only `index.html`, `assets/` and `src/`; tests and documentation are not included in the site artifact. A deployment can also be started manually from the Actions tab.
+
+GitHub Pages must be enabled for the repository with **GitHub Actions** as the source. The repository is public, because GitHub Pages is not available for private repositories on the GitHub Free plan.
 
 ## Tests
 
