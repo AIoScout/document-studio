@@ -119,6 +119,15 @@ try {
   await waitFor(`document.querySelector('#preview-scroll').scrollTop > 0`);
   await evaluate(`document.querySelector('#preview-scroll').scrollTop = 0`);
 
+  await click('[data-action="toggle-language"]');
+  await waitFor(`document.documentElement.lang === 'en' && document.querySelector('.editor-title-row h1').textContent === 'Edit quotation'`);
+  assert.equal(await evaluate(`document.querySelector('.doc-subtitle strong').textContent`), 'Quotation');
+  await click('[data-action="toggle-language"]');
+  await waitFor(`document.documentElement.lang === 'zh-CN' && document.querySelector('.editor-title-row h1').textContent === '编辑报价单'`);
+  assert.equal(await evaluate(`document.querySelector('.doc-subtitle strong').textContent`), 'Quotation');
+  await click('[data-action="toggle-language"]');
+  await waitFor(`document.documentElement.lang === 'en'`);
+
   await click('[data-type="invoice"]');
   await waitFor(`document.querySelector('.doc-subtitle strong')?.textContent === 'Invoice'`);
   await setValue('[data-path="title"]', 'Robotics Teacher Workshop');
@@ -147,6 +156,7 @@ try {
   await send('Page.reload', { ignoreCache: true });
   await new Promise((resolve) => setTimeout(resolve, 300));
   await waitFor(`document.querySelector('[data-path="client.name"]')?.value === 'Test Secondary School'`);
+  assert.equal(await evaluate(`document.documentElement.lang`), 'en');
   assert.equal(await evaluate(`document.querySelector('[data-path="client.name"]').value`), 'Test Secondary School');
 
   await click('[data-type="quotation"]');

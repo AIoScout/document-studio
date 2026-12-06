@@ -55,6 +55,8 @@ button, input, select, textarea, summary { -webkit-tap-highlight-color: transpar
 .document-tab.is-active .icon { color: var(--accent); }
 .document-tab.is-active::after { background: var(--accent); }
 .header-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.language-button { font-family: var(--mono); font-size: 11px; }
+.header-button.language-button > span { display: inline; }
 .save-status { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; white-space: nowrap; margin-right: 5px; }
 .save-status i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
 .save-status.is-saving i { background: var(--accent); }

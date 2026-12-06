@@ -7,6 +7,7 @@ import {
 } from './lib/data.js';
 import { renderDocument } from './lib/document.js';
 import { renderForm, renderCalculation } from './lib/form.js';
+import { loadLanguage, saveLanguage, translate } from './lib/i18n.js';
 import {
   calculateTotals,
   DOCUMENT_LABELS,
@@ -36,6 +37,8 @@ function icon(name, className = '') {
   return `<svg class="icon ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] ?? ''}</svg>`;
 }
 
+let language = loadLanguage();
+const t = (key, variables) => translate(language, key, variables);
 let state = loadState();
 let zoom = 82;
 let saveTimer;
@@ -46,48 +49,49 @@ let originalTitle = document.title;
 const app = document.querySelector('#app');
 app.innerHTML = `
   <header class="app-header">
-    <a class="app-brand" href="./" aria-label="AIoScout Document Studio 首页">
+    <a class="app-brand" href="./" aria-label="${t('appHome')}" data-i18n-aria="appHome">
       <span class="brand-mark" aria-hidden="true"><img src="./assets/logo.svg" alt="" /></span>
       <span class="brand-type">AIoScout<small>Document studio</small></span>
     </a>
-    <nav class="document-tabs" aria-label="单据类型">
+    <nav class="document-tabs" aria-label="${t('documentTypes')}" data-i18n-aria="documentTypes">
       ${['quotation', 'invoice', 'receipt'].map((type) => `<button type="button" class="document-tab" data-type="${type}" role="tab" aria-selected="false">${icon(type)}<span>${DOCUMENT_LABELS[type]}</span></button>`).join('')}
     </nav>
     <div class="header-actions">
-      <span id="save-status" class="save-status"><i></i>已保存到本机</span>
-      <button type="button" class="header-button" data-action="company">${icon('building')}<span>公司资料</span></button>
+      <span id="save-status" class="save-status"><i></i>${t('saved')}</span>
+      <button type="button" class="header-button language-button" data-action="toggle-language" title="${t('languageSwitch')}" data-i18n-title="languageSwitch" aria-label="${t('languageSwitch')}"><span id="language-label">${language === 'zh' ? 'EN' : '中'}</span></button>
+      <button type="button" class="header-button" data-action="company">${icon('building')}<span data-i18n="company">${t('company')}</span></button>
       <details class="backup-menu">
-        <summary class="header-button">${icon('download')}<span>备份</span></summary>
+        <summary class="header-button">${icon('download')}<span data-i18n="backup">${t('backup')}</span></summary>
         <div class="backup-popover">
-          <button type="button" data-action="export-backup">${icon('download')}导出 JSON 备份</button>
-          <button type="button" data-action="import-backup">${icon('upload')}恢复 JSON 备份</button>
+          <button type="button" data-action="export-backup">${icon('download')}<span data-i18n="exportBackup">${t('exportBackup')}</span></button>
+          <button type="button" data-action="import-backup">${icon('upload')}<span data-i18n="importBackup">${t('importBackup')}</span></button>
         </div>
       </details>
-      <button type="button" class="primary-button export-button" data-action="print" title="在打印对话框中选择“另存为 PDF”">${icon('printer')}<span>导出 PDF</span></button>
+      <button type="button" class="primary-button export-button" data-action="print" title="${t('printHint')}" data-i18n-title="printHint">${icon('printer')}<span data-i18n="exportPdf">${t('exportPdf')}</span></button>
     </div>
   </header>
 
   <div class="mobile-toolbar">
-    <div class="mobile-view-switch" aria-label="视图">
-      <button type="button" data-view="edit" class="is-active">${icon('edit')}编辑</button>
-      <button type="button" data-view="preview">${icon('eye')}预览</button>
+    <div class="mobile-view-switch" aria-label="${t('view')}" data-i18n-aria="view">
+      <button type="button" data-view="edit" class="is-active">${icon('edit')}<span data-i18n="edit">${t('edit')}</span></button>
+      <button type="button" data-view="preview">${icon('eye')}<span data-i18n="preview">${t('preview')}</span></button>
     </div>
     <span id="mobile-document-number"></span>
   </div>
 
   <main class="workspace" data-mobile-view="edit">
-    <section id="editor-panel" class="editor-panel" aria-label="单据编辑器">
+    <section id="editor-panel" class="editor-panel" aria-label="${t('editorPanel')}" data-i18n-aria="editorPanel">
       <div id="editor" class="editor"></div>
     </section>
-    <section id="preview-panel" class="preview-panel" aria-label="实时预览">
+    <section id="preview-panel" class="preview-panel" aria-label="${t('previewPanel')}" data-i18n-aria="previewPanel">
       <div class="preview-toolbar">
-        <div class="preview-label"><span class="live-dot"></span>实时预览 <small>A4 · 210 × 297 mm</small></div>
+        <div class="preview-label"><span class="live-dot"></span><span data-i18n="livePreview">${t('livePreview')}</span><small>A4 · 210 × 297 mm</small></div>
         <div class="zoom-controls">
-          <button type="button" class="icon-button" data-action="zoom-out" title="缩小" aria-label="缩小预览">${icon('minus')}</button>
-          <button type="button" id="zoom-value" class="zoom-value" data-action="zoom-fit" title="适应窗口">82%</button>
-          <button type="button" class="icon-button" data-action="zoom-in" title="放大" aria-label="放大预览">${icon('plus')}</button>
+          <button type="button" class="icon-button" data-action="zoom-out" title="${t('zoomOut')}" data-i18n-title="zoomOut" aria-label="${t('zoomOutPreview')}" data-i18n-aria="zoomOutPreview">${icon('minus')}</button>
+          <button type="button" id="zoom-value" class="zoom-value" data-action="zoom-fit" title="${t('fitWindow')}" data-i18n-title="fitWindow">82%</button>
+          <button type="button" class="icon-button" data-action="zoom-in" title="${t('zoomIn')}" data-i18n-title="zoomIn" aria-label="${t('zoomInPreview')}" data-i18n-aria="zoomInPreview">${icon('plus')}</button>
           <span class="toolbar-divider"></span>
-          <button type="button" class="icon-button" data-action="zoom-fit" title="适应窗口" aria-label="预览适应窗口">${icon('fit')}</button>
+          <button type="button" class="icon-button" data-action="zoom-fit" title="${t('fitWindow')}" data-i18n-title="fitWindow" aria-label="${t('fitPreview')}" data-i18n-aria="fitPreview">${icon('fit')}</button>
         </div>
       </div>
       <div id="preview-scroll" class="preview-scroll">
@@ -97,29 +101,29 @@ app.innerHTML = `
           </div>
         </div>
       </div>
-      <div class="preview-footer">${icon('check')}无需上传文件<span>·</span>草稿仅保存在此浏览器</div>
+      <div class="preview-footer">${icon('check')}<span data-i18n="localOnly">${t('localOnly')}</span></div>
     </section>
   </main>
 
   <dialog id="company-dialog" class="company-dialog">
     <form id="company-form">
       <div class="dialog-header">
-        <div><span class="eyebrow">Shared profile</span><h2>公司资料</h2><p>这些资料会应用于所有报价单、发票和收据。</p></div>
-        <button type="button" class="icon-button" data-action="close-company" aria-label="关闭">×</button>
+        <div><span class="eyebrow">Shared profile</span><h2 data-i18n="company">${t('company')}</h2><p data-i18n="companyDescription">${t('companyDescription')}</p></div>
+        <button type="button" class="icon-button" data-action="close-company" aria-label="${t('close')}" data-i18n-aria="close">×</button>
       </div>
       <div class="company-logo-editor">
         <div id="company-logo-preview" class="company-logo-preview"></div>
-        <div><strong>公司标志（可选）</strong><p>PNG、JPG 或 SVG，仅在浏览器本地处理。</p><div class="logo-actions"><label class="secondary-button file-button">上传图片<input id="company-logo-input" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden /></label><button type="button" class="text-button" data-action="remove-logo">移除</button></div></div>
+        <div><strong data-i18n="companyLogoOptional">${t('companyLogoOptional')}</strong><p data-i18n="logoHelp">${t('logoHelp')}</p><div class="logo-actions"><label class="secondary-button file-button"><span data-i18n="uploadImage">${t('uploadImage')}</span><input id="company-logo-input" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden /></label><button type="button" class="text-button" data-action="remove-logo" data-i18n="remove">${t('remove')}</button></div></div>
       </div>
       <div class="form-grid company-form-grid">
-        <label class="form-field"><span>公司名称</span><input name="name" required /></label>
-        <label class="form-field field-half"><span>电子邮箱</span><input name="email" type="email" /></label>
-        <label class="form-field field-half"><span>联系电话</span><input name="phone" /></label>
-        <label class="form-field field-half"><span>网站</span><input name="website" /></label>
-        <label class="form-field field-half"><span>品牌色</span><span class="color-input"><input name="accent" type="color" /><input name="accentText" aria-label="品牌色 HEX" maxlength="7" /></span></label>
-        <label class="form-field"><span>地址</span><textarea name="address" rows="2"></textarea></label>
+        <label class="form-field"><span data-i18n="companyName">${t('companyName')}</span><input name="name" required /></label>
+        <label class="form-field field-half"><span data-i18n="email">${t('email')}</span><input name="email" type="email" /></label>
+        <label class="form-field field-half"><span data-i18n="phone">${t('phone')}</span><input name="phone" /></label>
+        <label class="form-field field-half"><span data-i18n="website">${t('website')}</span><input name="website" /></label>
+        <label class="form-field field-half"><span data-i18n="brandColor">${t('brandColor')}</span><span class="color-input"><input name="accent" type="color" /><input name="accentText" aria-label="${t('brandColorHex')}" data-i18n-aria="brandColorHex" maxlength="7" /></span></label>
+        <label class="form-field"><span data-i18n="address">${t('address')}</span><textarea name="address" rows="2"></textarea></label>
       </div>
-      <div class="dialog-actions"><button type="button" class="secondary-button" data-action="close-company">取消</button><button type="submit" class="primary-button">保存公司资料</button></div>
+      <div class="dialog-actions"><button type="button" class="secondary-button" data-action="close-company" data-i18n="cancel">${t('cancel')}</button><button type="submit" class="primary-button" data-i18n="saveCompany">${t('saveCompany')}</button></div>
     </form>
   </dialog>`;
 
@@ -132,6 +136,21 @@ const paperViewport = document.querySelector('#paper-viewport');
 const companyDialog = document.querySelector('#company-dialog');
 const companyForm = document.querySelector('#company-form');
 const importFile = document.querySelector('#import-file');
+
+function applyStaticTranslations() {
+  document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach((element) => {
+    element.textContent = t(element.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach((element) => {
+    element.title = t(element.dataset.i18nTitle);
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach((element) => {
+    element.setAttribute('aria-label', t(element.dataset.i18nAria));
+  });
+  document.querySelector('#language-label').textContent = language === 'zh' ? 'EN' : '中';
+  document.querySelector('[data-action="toggle-language"]').setAttribute('aria-label', t('languageSwitch'));
+}
 
 function currentDocument() {
   return state.documents[state.activeType];
@@ -149,16 +168,16 @@ function showToast(message, isError = false) {
 function scheduleSave() {
   const status = document.querySelector('#save-status');
   status.classList.add('is-saving');
-  status.innerHTML = '<i></i>正在保存…';
+  status.innerHTML = `<i></i>${t('saving')}`;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try {
       saveState(state);
       status.classList.remove('is-saving');
-      status.innerHTML = '<i></i>已保存到本机';
+      status.innerHTML = `<i></i>${t('saved')}`;
     } catch {
-      status.innerHTML = '<i></i>保存失败';
-      showToast('浏览器存储空间不足，请先导出 JSON 备份。', true);
+      status.innerHTML = `<i></i>${t('saveFailed')}`;
+      showToast(t('storageError'), true);
     }
   }, 220);
 }
@@ -177,11 +196,12 @@ function renderPreview() {
 }
 
 function renderEditor() {
-  editor.innerHTML = renderForm(currentDocument());
+  editor.innerHTML = renderForm(currentDocument(), language);
   document.querySelector('#mobile-document-number').textContent = currentDocument().number;
 }
 
 function renderAll() {
+  applyStaticTranslations();
   document.querySelectorAll('.document-tab').forEach((tab) => {
     const active = tab.dataset.type === state.activeType;
     tab.classList.toggle('is-active', active);
@@ -194,7 +214,7 @@ function renderAll() {
 
 function updateCalculations() {
   const calculation = document.querySelector('#editor-calculation');
-  if (calculation) calculation.innerHTML = renderCalculation(currentDocument());
+  if (calculation) calculation.innerHTML = renderCalculation(currentDocument(), language);
 }
 
 function setMobileView(view) {
@@ -243,7 +263,7 @@ editor.addEventListener('input', (event) => {
     const updated = currentDocument().items.find((entry) => entry.id === item.id);
     lineTotal.textContent = Number(updated.unitPrice) === 0
       && Boolean(String(updated.description).trim() || String(updated.note).trim())
-      ? 'Included'
+      ? t('included')
       : new Intl.NumberFormat('en-HK', { style: 'currency', currency: currentDocument().currency }).format(updated.quantity * updated.unitPrice);
   }
   updateCalculations();
@@ -267,6 +287,11 @@ app.addEventListener('click', (event) => {
   const action = button.dataset.action;
   const document = currentDocument();
 
+  if (action === 'toggle-language') {
+    language = language === 'zh' ? 'en' : 'zh';
+    saveLanguage(language);
+    renderAll();
+  }
   if (action === 'add-item') {
     document.items.push({ id: uid(), description: '', note: '', quantity: 1, unit: 'item', unitPrice: 0 });
     renderEditor();
@@ -304,19 +329,19 @@ app.addEventListener('click', (event) => {
   }
   if (action === 'convert') {
     const target = button.dataset.target;
-    const confirmed = window.confirm(`将当前内容复制为${DOCUMENT_LABELS[target]}，并替换已有的${DOCUMENT_LABELS[target]}草稿。是否继续？`);
+    const confirmed = window.confirm(t('convertConfirm', { type: t(target) }));
     if (confirmed) {
       state.documents[target] = convertDocument(document, target);
       state.activeType = target;
       renderAll();
-      showToast(`已复制为${DOCUMENT_LABELS[target]}，原单据仍保留。`);
+      showToast(t('convertSuccess', { type: t(target) }));
     }
   }
   if (action === 'reset') {
-    if (window.confirm(`重置当前${DOCUMENT_LABELS[state.activeType]}？此操作会清除已填写的内容。`)) {
+    if (window.confirm(t('resetConfirm', { type: t(state.activeType) }))) {
       state.documents[state.activeType] = createDocument(state.activeType);
       renderAll();
-      showToast('当前单据已重置为示例内容。');
+      showToast(t('resetSuccess'));
     }
   }
   if (action === 'zoom-in' || action === 'zoom-out') {
@@ -356,7 +381,7 @@ window.addEventListener('beforeunload', () => {
 function renderCompanyLogo() {
   const preview = document.querySelector('#company-logo-preview');
   preview.innerHTML = pendingLogo
-    ? `<img src="${escapeHtml(pendingLogo)}" alt="公司标志预览" />`
+    ? `<img src="${escapeHtml(pendingLogo)}" alt="${t('logoPreview')}" />`
     : '<span>LOGO</span>';
 }
 
@@ -394,7 +419,7 @@ companyForm.addEventListener('submit', (event) => {
   companyDialog.close();
   renderPreview();
   scheduleSave();
-  showToast('公司资料已更新。');
+  showToast(t('companyUpdated'));
 });
 
 companyDialog.addEventListener('click', (event) => {
@@ -405,14 +430,14 @@ document.querySelector('#company-logo-input').addEventListener('change', async (
   const file = event.target.files[0];
   if (!file) return;
   if (file.size > 5 * 1024 * 1024) {
-    showToast('图片超过 5 MB，请选择较小的图片。', true);
+    showToast(t('imageTooLarge'), true);
     return;
   }
   try {
     pendingLogo = await resizeImage(file);
     renderCompanyLogo();
   } catch {
-    showToast('无法读取这张图片，请换用 PNG 或 JPG。', true);
+    showToast(t('imageReadError'), true);
   }
   event.target.value = '';
 });
@@ -441,7 +466,7 @@ function resizeImage(file) {
 function exportBackup() {
   const payload = {
     app: 'AIoScout Document Studio',
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     data: state,
   };
@@ -453,7 +478,7 @@ function exportBackup() {
   link.click();
   URL.revokeObjectURL(url);
   document.querySelector('.backup-menu').open = false;
-  showToast('JSON 备份已导出。');
+  showToast(t('backupExported'));
 }
 
 importFile.addEventListener('change', async () => {
@@ -463,13 +488,13 @@ importFile.addEventListener('change', async () => {
     const parsed = JSON.parse(await file.text());
     const data = parsed.data ?? parsed;
     if (!data.documents || typeof data.documents !== 'object') throw new Error('Invalid backup');
-    if (!window.confirm('恢复备份会替换当前所有草稿，是否继续？')) return;
+    if (!window.confirm(t('restoreConfirm'))) return;
     state = normaliseState(data);
     saveState(state);
     renderAll();
-    showToast('备份已恢复。');
+    showToast(t('backupRestored'));
   } catch {
-    showToast('无法恢复：请选择由本应用导出的有效 JSON 备份。', true);
+    showToast(t('backupInvalid'), true);
   } finally {
     importFile.value = '';
   }
